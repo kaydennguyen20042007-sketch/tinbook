@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tinbook</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%2322272c%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22serif%22 font-weight=%22700%22%3ET%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Tinbook: phiếu đối chiếu công nợ, số rõ, tình bền. Bản mô phỏng cho đề án môn Marketing.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f3f1,#111315);--panel:light-dark(#fff,#1a1d20);--ink:light-dark(#16191c,#eceeef);--mute:light-dark(#5f666d,#9aa1a8);
+--rule:light-dark(#dfe0df,#2b3034);--soft:light-dark(#eaebea,#22262a);--bar:light-dark(#22272c,#0a0c0e);--barink:#eef0f1;
+--ok:light-dark(#2d6a4f,#73c49c);--oktint:light-dark(#e6f0ea,#18281f);--warn:light-dark(#8a5a06,#e2b664);--warntint:light-dark(#f7efdf,#2a2417);
+--seal:light-dark(#b0352a,#e2675c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05;margin:0 0 14px}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.1;margin:0 0 8px}
+h3{font-size:18px;line-height:1.2;margin:0 0 4px}
+p{margin:0 0 12px;max-width:66ch}a{color:inherit}
+.mute{color:var(--mute)}.small{font-size:13px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{background:var(--bar);color:var(--barink)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font:700 20px "Space Grotesk",sans-serif}
+.logo i{width:26px;height:26px;border:2px solid currentColor;border-radius:6px;display:grid;place-items:center;font:700 14px "Noto Serif",serif;font-style:normal}
+.top nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.top nav a{color:#c9cdd1;text-decoration:none;padding:8px 12px;border-radius:6px;font-size:14px;font-weight:500}
+.top nav a[aria-current]{background:#ffffff1a;color:#fff}
+section[data-v]{display:none}section[data-v].on{display:block}
+button{font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus,select:focus,textarea:focus,a:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;margin-top:6px;padding:10px 12px;min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+label{display:block;font-weight:600;font-size:15px;margin:0 0 14px}label span{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:20px}
+table{border-collapse:collapse;width:100%}td,th{padding:10px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-size:13px;font-weight:500;color:var(--mute)}td.n,th.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.tag.ok{background:var(--oktint);color:var(--ok)}.tag.warn{background:var(--warntint);color:var(--warn)}
+
+/* home */
+.hero{padding-block:clamp(32px,6vw,80px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,72px);align-items:center}
+.lead{font-size:18px;color:var(--mute)}
+.doors{display:grid;gap:12px;margin-top:24px}
+.door{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 20px;background:var(--panel);border:1px solid var(--rule);border-radius:12px;text-decoration:none}
+.door:hover{border-color:var(--ink)}.door b{display:block;font-size:17px}.door span{color:var(--mute);font-size:14px}
+.door .k{width:40px;height:40px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font:700 16px "Space Grotesk"}
+.strip{background:var(--panel);border-top:1px solid var(--rule)}
+.strip .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-block:32px}
+.strip b{display:block;font:700 17px "Space Grotesk"}
+
+/* phone + slip */
+.phonewrap{display:flex;justify-content:center}
+.phone{width:100%;max-width:400px;background:var(--bg);border:1px solid var(--rule);border-radius:28px;overflow:hidden;box-shadow:0 1px 0 var(--rule),0 30px 60px -30px #0004}
+.pbar{background:var(--bar);color:var(--barink);padding:14px 18px;display:flex;align-items:center;gap:12px}
+.pbar .av{width:34px;height:34px;border-radius:50%;background:#ffffff1f;display:grid;place-items:center;font:700 14px "Space Grotesk"}
+.pbar small{display:block;color:#aeb4ba;font-size:12px}
+.pbody{padding:16px;display:grid;gap:12px}
+.trust{display:flex;gap:6px;flex-wrap:wrap}.trust span{font-size:12px;color:var(--mute);background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:3px 10px}
+.msg{background:var(--panel);border:1px solid var(--rule);border-radius:4px 14px 14px 14px;padding:12px 14px;font-size:15px}
+.slip{background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.slip header{padding:14px 16px;border-bottom:1px solid var(--rule)}
+.slip table{font-size:15px}.slip td,.slip th{padding:9px 16px}
+.slip tr.add td{background:var(--warntint);color:var(--warn);font-weight:600}
+.slip tr.flag td{background:var(--warntint)}
+.slip tfoot td{border:0;font-weight:700;font-size:17px}
+.slip tfoot .num{font-size:22px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 16px}
+.acts .yes{background:var(--ok);border-color:var(--ok);color:#fff}
+.me{justify-self:end;background:var(--soft);border-radius:14px 4px 14px 14px;padding:10px 14px;font-size:15px;max-width:90%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{min-height:38px;padding:6px 12px;font-weight:500;font-size:14px;background:transparent;color:var(--ink);border-color:var(--rule);border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wait{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:14px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+@media(prefers-reduced-motion:no-preference){.dot{animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.25}}}
+.foot{font-size:12px;color:var(--mute);text-align:center}
+
+/* seal */
+.sealbox{text-align:center;padding:18px 16px 20px;background:var(--panel);border:1px solid var(--rule);border-radius:12px}
+.seal{width:132px;height:132px;color:var(--seal);transform:rotate(-8deg)}
+.seal text{font-family:"Noto Serif",Georgia,serif;font-weight:700;fill:currentColor}
+@media(prefers-reduced-motion:no-preference){.seal.go{animation:stamp .45s cubic-bezier(.2,.9,.3,1.3)}@keyframes stamp{from{transform:rotate(-8deg) scale(1.6);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}}
+.kys{display:flex;justify-content:center;gap:8px;margin:10px 0 6px}.kys i{width:30px;height:6px;border-radius:3px;background:var(--rule)}.kys i.on{background:var(--seal)}
+
+/* seller */
+.desk{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;padding-block:24px}
+.list{background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden;align-self:start}
+.list div{padding:12px 16px;border-bottom:1px solid var(--rule);display:grid;gap:2px}.list div:last-child{border:0}
+.list div.sel{background:var(--soft)}
+.list b{font-size:15px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi div{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font:700 30px/1.1 "Space Grotesk"}.kpi span{color:var(--mute);font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:16px 0}
+.steps div{border-top:4px solid var(--rule);padding-top:8px;font-size:13px;color:var(--mute)}
+.steps div.on{border-color:var(--ink);color:var(--ink);font-weight:600}
+.steps div.warn{border-color:var(--warn);color:var(--warn)}
+.alert{border:1px solid var(--warn);background:var(--warntint);border-radius:12px;padding:16px 18px;margin:12px 0}
+.alert b{color:var(--warn)}
+.okbox{border:1px solid var(--ok);background:var(--oktint);border-radius:12px;padding:16px 18px;margin:12px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.okbox .seal{width:96px;height:96px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+
+/* tools */
+.tools{padding-block:28px;display:grid;gap:28px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.big{font:700 clamp(40px,6vw,64px)/1 "Space Grotesk";white-space:nowrap}
+.meter{height:14px;border-radius:7px;background:var(--rule);display:flex;overflow:hidden;margin:16px 0 8px}.meter i{display:block;height:100%}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 16px;border-top:1px solid var(--rule);padding-top:12px;margin-top:14px;font-size:15px}.kv b{text-align:right;white-space:nowrap}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.tally div{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:14px}.tally b{display:block;font:700 28px/1.1 "Space Grotesk"}
+.qs{padding-left:20px;margin:0 0 16px}.qs li{padding:4px 0}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+@media(max-width:900px){.hero,.grid2,.desk{grid-template-columns:minmax(0,1fr)}.strip .wrap{grid-template-columns:minmax(0,1fr)}.tally{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.row3,.kpi{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}
+ body.k .top{display:none} #v-khach .wrap{padding:0}#v-khach .phone{border:0;border-radius:0;box-shadow:none;max-width:none}#v-khach{background:var(--bg)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="top" id="top"><div class="wrap">
+<a class="logo" href="#"><i>T</i>Tinbook</a>
+<nav aria-label="Trang"><a href="#khach" data-n="khach">Phiếu của khách</a><a href="#hung-phat" data-n="hung-phat">Màn hình người bán</a><a href="#cong-cu" data-n="cong-cu">Công cụ chạy thử</a></nav>
+</div></header>
+
+<section data-v="home" id="v-home">
+<div class="wrap hero">
+<div>
+<h1>Số rõ, tình bền.</h1>
+<p class="lead">Tinbook gửi phiếu đối chiếu công nợ cho khách mua chịu. Khách bấm "Đúng" hoặc chỉ ra dòng chênh lệch. Hai bên chốt cùng một con số mà không ai phải gọi điện hỏi ai.</p>
+<div class="doors">
+<a class="door" href="#khach"><span class="k">1</span><div><b>Tôi là khách nhận phiếu</b><span>Mở phiếu Hưng Phát gửi cho Minh Phát, thử bấm như một khách thật</span></div><span aria-hidden="true">→</span></a>
+<a class="door" href="#hung-phat"><span class="k">2</span><div><b>Màn hình của người bán</b><span>Chị Lan, kế toán Hưng Phát, theo dõi phiếu và sửa chênh lệch</span></div><span aria-hidden="true">→</span></a>
+<a class="door" href="#cong-cu"><span class="k">3</span><div><b>Công cụ chạy thử</b><span>Tính tiền đang nằm ở khách và ghi phản ứng người thử</span></div><span aria-hidden="true">→</span></a>
+</div>
+<p class="small mute" style="margin-top:16px">Bản mô phỏng cho đề án môn Marketing. Tên doanh nghiệp, người và số tiền đều là giả lập.</p>
+</div>
+<div class="phonewrap" aria-hidden="true"><div class="phone"><div class="pbar"><span class="av">HP</span><div>Thép Hưng Phát<small>qua Tinbook</small></div></div><div class="pbody" id="heroSlip"></div></div></div>
+</div>
+<div class="strip"><div class="wrap">
+<div><b>Một con số chung</b><span class="mute">Người bán và khách nhìn cùng một bảng, từng hóa đơn, từng lần trả hàng.</span></div>
+<div><b>Chỉ ra đúng dòng sai</b><span class="mute">Khách không phải gọi điện cãi số. Bấm vào dòng chênh lệch, ghi một câu là xong.</span></div>
+<div><b>Dấu Tín cho bạn hàng tốt</b><span class="mute">Chốt đúng hạn ba kỳ liền, khách nhận thiệp "Bạn hàng chữ Tín" trước Tết.</span></div>
+</div></div>
+</section>
+
+<section data-v="khach" id="v-khach"><div class="wrap" style="padding-block:24px"><div class="phonewrap"><div class="phone">
+<div class="pbar"><span class="av">HP</span><div>Thép Hưng Phát<small>Chị Lan, kế toán · qua Tinbook</small></div></div>
+<div class="pbody" id="cust"></div>
+</div></div></div></section>
+
+<section data-v="hung-phat" id="v-hung-phat"><div class="wrap desk">
+<aside class="list" aria-label="Khách hàng"><div class="sel"><b>Minh Phát</b><span class="small mute" id="lsMP">Đã gửi phiếu</span></div><div><b>Xây dựng An Khang</b><span class="small"><span class="tag ok">Đã xác nhận</span></span></div><div><b>Cơ khí Tân Tiến</b><span class="small"><span class="tag ok">Đã xác nhận</span></span></div><div><b>Nhà thép Đại Lộc</b><span class="small"><span class="tag">Đã xem, chưa bấm</span></span></div><div><b>Vật tư Phú Quý</b><span class="small"><span class="tag">Đã gửi</span></span></div></aside>
+<div>
+<div class="kpi"><div><b>24</b><span>phiếu kỳ tháng 11 đã gửi</span></div><div><b id="kDone">15</b><span>đã chốt trong 7 ngày</span></div><div><b id="kDiff">1</b><span>đang có chênh lệch</span></div></div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h2 style="margin:0">Minh Phát · anh Phát</h2><span class="tag" id="sTag">Chờ khách xem</span></div>
+<div class="steps" id="steps"></div>
+<div id="sBox"></div>
+<table id="sTable"></table>
+<div class="ctl"><button id="sNext">Bước tiếp</button><button class="ghost" id="sReset">Làm lại</button><span class="small mute">Phím → hoặc dấu cách cũng chuyển bước</span></div>
+</div>
+<p class="small mute" style="margin-top:12px">Số liệu mẫu. Màn hình này do người thuyết trình bấm theo những gì khách làm trên điện thoại.</p>
+</div>
+</div></section>
+
+<section data-v="cong-cu" id="v-cong-cu"><div class="wrap tools">
+<div>
+<h2>Anh chị đang cho khách vay không lãi bao nhiêu?</h2>
+<p class="mute">Đưa máy cho chủ doanh nghiệp tự nhập số của họ. Số mặc định lấy từ khảo sát Atradius 2025, ngành thép và kim loại tại Việt Nam.</p>
+<div class="grid2">
+<div class="card">
+<label>Doanh thu một năm (tỷ đồng)<input id="rev" type="number" min="0" step="1" value="60" inputmode="decimal"></label>
+<label>Phần bán chịu (%)<span>Trung bình ngành 61%</span><input id="cr" type="number" min="0" max="100" value="61" inputmode="decimal"></label>
+<label>Số ngày khách thực trả<span>Thời hạn bán chịu trung bình ngành là 43 ngày; khách thường còn trả chậm thêm, nên đây là mức thận trọng</span><input id="dso" type="number" min="0" value="43" inputmode="decimal"></label>
+<label>Phần hóa đơn quá hạn (%)<span>Trung bình ngành 35%</span><input id="od" type="number" min="0" max="100" value="35" inputmode="decimal"></label>
+<label style="margin:0">Lãi vay đang trả (%/năm)<span>6,38% là lãi cho vay bình quân 6/2025</span><input id="ir" type="number" min="0" step="0.1" value="6.38" inputmode="decimal"></label>
+</div>
+<div class="card">
+<div class="mute">Tiền của anh chị đang nằm ở khách, mỗi ngày</div>
+<div class="big" id="ar">–</div>
+<div class="meter" aria-hidden="true"><i id="mOk" style="background:var(--ink)"></i><i id="mOd" style="background:var(--warn)"></i></div>
+<div class="small mute"><span style="color:var(--ink)">■</span> trong hạn &nbsp; <span style="color:var(--warn)">■</span> phần quá hạn (ước theo tỷ lệ hóa đơn)</div>
+<div class="kv"><span>Trong đó đã quá hạn</span><b id="odv">–</b><span>Lãi anh chị trả thay khách mỗi năm</span><b id="cost">–</b><span>Mỗi tháng</span><b id="costm">–</b><span>Mỗi ngày khách trả sớm hơn, tiền về két</span><b id="day">–</b></div>
+<p class="small mute" style="margin-top:14px">Công thức: doanh thu × phần bán chịu × số ngày ÷ 365. Chi phí = số đó × lãi vay. Đây là ước tính, không phải sổ thật.</p>
+</div>
+</div>
+</div>
+
+<div>
+<h2>Ghi phản ứng người thử</h2>
+<p class="mute">Hỏi đúng ba câu, ghi nguyên văn. Đừng hỏi "anh có thích không".</p>
+<ol class="qs"><li>Lần gần nhất anh chị phải nhắc một khách trả tiền là khi nào, và đã làm thế nào?</li><li>Nhận phiếu vừa rồi, anh chị sẽ bấm gì? Có điểm nào làm anh chị nghi ngờ không?</li><li>Nếu muốn dùng thử tuần này, anh chị có để lại số điện thoại không?</li></ol>
+<form id="f" class="card">
+<div class="row3">
+<label>Vai<select id="role"><option>Chủ doanh nghiệp</option><option>Kế toán</option><option>Khách mua chịu</option><option>Khác</option></select></label>
+<label>Ngành<input id="ind" placeholder="Thép, điện nước, VLXD"></label>
+<label>Họ bấm gì<select id="act"><option>Xác nhận</option><option>Báo chênh lệch</option><option>Không bấm</option></select></label>
+<label>Có nghi lừa đảo không<select id="sus"><option>Không</option><option>Có</option></select></label>
+<label>Để lại số điện thoại<select id="lead"><option>Không</option><option>Có</option></select></label>
+<label>Câu nói nguyên văn<input id="quote" placeholder="Ghi đúng lời họ nói"></label>
+</div>
+<button type="submit">Lưu lượt thử</button> <span id="saved" class="small mute"></span>
+</form>
+<div class="tally" id="tally"></div>
+<div class="scroll"><table class="stack" id="log"><thead><tr><th>#</th><th>Vai</th><th>Ngành</th><th>Bấm</th><th>Nghi</th><th>Để số</th><th>Nguyên văn</th><th></th></tr></thead><tbody></tbody></table></div>
+<p style="margin-top:16px"><button class="ghost" id="copy" type="button">Copy toàn bộ kết quả</button> <span id="copied" class="small mute"></span></p>
+<p class="small mute">Kết quả chỉ lưu trên máy này. Copy ra trước khi đổi máy.</p>
+</div>
+</div></section>
+
+<script>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const vn=(x,d=1)=>x.toLocaleString('vi-VN',{maximumFractionDigits:d,minimumFractionDigits:d});
+
+/* ---- data ---- */
+const LINES=[['0462','04/11','Thép hình V50',31.4],['0466','07/11','Thép tấm 3 ly',17.2],['0469','12/11','Thép hộp 50×50',37.2],['0473','19/11','Thép ống D60',52.4],['0478','26/11','Thép hộp 40×80',26.6]];
+const RET=9.8, TOTAL=LINES.reduce((a,l)=>a+l[3],0);
+const seal=(k=1,go)=>'<svg class="seal'+(go?' go':'')+'" viewBox="0 0 120 120" role="img" aria-label="Dấu Tín"><circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="60" y="70" text-anchor="middle" font-size="40">Tín</text><text x="60" y="92" text-anchor="middle" font-size="11" font-family="Inter,sans-serif">KỲ '+k+'/3</text></svg>';
+function slipHTML(o={}){
+  const rows=LINES.map((l,i)=>'<tr'+(o.flag===i?' class="flag"':'')+'><td>HĐ '+l[0]+'<div class="small mute">'+l[1]+' · '+l[2]+'</div></td><td class="n">'+vn(l[3])+'</td></tr>').join('');
+  const add=o.fixed?'<tr class="add"><td>Trả hàng HĐ 0478<div class="small">28/11 · 12 cây thép hộp 40×80</div></td><td class="n">−'+vn(RET)+'</td></tr>':'';
+  return '<div class="slip"><header><h3>Đối chiếu công nợ đến 30/11</h3><div class="small mute">Thép Hưng Phát gửi Minh Phát · triệu đồng</div></header><table><tbody>'+rows+add+'</tbody><tfoot><tr><td>Còn phải trả</td><td class="n num">'+vn(o.fixed?TOTAL-RET:TOTAL)+'</td></tr></tfoot></table>'+(o.acts||'')+'</div>';}
+$('heroSlip').innerHTML='<div class="trust"><span>Không có link thanh toán</span><span>Không hỏi mật khẩu</span></div>'+slipHTML({acts:'<div class="acts"><button class="yes" tabindex="-1">Đúng</button><button class="ghost" tabindex="-1">Có chênh lệch</button></div>'});
+
+/* ---- customer ---- */
+let cs={step:'slip',line:4,reason:'Hàng trả lại chưa trừ',amt:''},timer=0;
+const REASONS=['Hàng trả lại chưa trừ','Đã thanh toán một phần','Sai đơn giá','Khác'];
+const intro='<div class="trust"><span>Không có link thanh toán</span><span>Không hỏi mật khẩu</span><span>Số tài khoản không đổi</span></div><div class="msg">Chào anh Phát, Hưng Phát dọn sổ cuối năm để hai bên đón Tết cho gọn. Anh xem giúp em bảng dưới, đúng thì bấm <b>Đúng</b>, có dòng nào lệch anh chỉ giúp em nhé.<div class="small mute" style="margin-top:6px">Lan, kế toán Hưng Phát</div></div>';
+function cust(){
+  const b=$('cust');clearTimeout(timer);let h='';
+  if(cs.step==='slip')h=intro+slipHTML({acts:'<div class="acts"><button class="yes" data-a="ok">Đúng</button><button class="ghost" data-a="diff">Có chênh lệch</button></div>'});
+  else if(cs.step==='diff')h=slipHTML({flag:cs.line})+'<div class="card" id="focus"><h3>Dòng nào chưa đúng?</h3><label style="margin-top:10px">Hóa đơn<select id="cLine">'+LINES.map((l,i)=>'<option value="'+i+'"'+(i===cs.line?' selected':'')+'>HĐ '+l[0]+' · '+l[2]+'</option>').join('')+'</select></label><div style="font-weight:600;font-size:15px">Lý do</div><div class="chips">'+REASONS.map(r=>'<button type="button" data-r="'+esc(r)+'" aria-pressed="'+(r===cs.reason)+'">'+esc(r)+'</button>').join('')+'</div><label style="margin:14px 0">Số tiền lệch (triệu, nếu biết)<input id="cAmt" inputmode="decimal" placeholder="Ví dụ 9,8" value="'+esc(cs.amt)+'"></label><div class="acts" style="padding:0"><button data-a="send">Gửi cho Hưng Phát</button><button class="ghost" data-a="back">Quay lại</button></div></div>';
+  else if(cs.step==='wait'){h=slipHTML({flag:cs.line})+'<div class="me">Dòng HĐ '+LINES[cs.line][0]+': '+esc(cs.reason)+(cs.amt?', '+esc(cs.amt)+' triệu':'')+'.</div><div class="msg wait" id="focus"><span class="dot"></span>Chị Lan đã nhận, đang sửa sổ…</div>';timer=setTimeout(()=>{cs.step='fixed';cust()},4500);}
+  else if(cs.step==='fixed')h='<div class="me">Dòng HĐ '+LINES[cs.line][0]+': '+esc(cs.reason)+'.</div><div class="msg">Dạ em xin lỗi anh, em đã trừ lô hàng trả lại. Anh xem lại giúp em ạ.</div>'+slipHTML({fixed:1,acts:'<div class="acts" id="focus"><button class="yes" data-a="ok">Đúng</button><button class="ghost" data-a="diff">Vẫn lệch</button></div>'});
+  else{const t=cs.fixedDone?TOTAL-RET:TOTAL;h='<div class="me">Đã xác nhận '+vn(t)+' triệu.</div><div class="sealbox" id="focus">'+seal(1,1)+'<div class="kys"><i class="on"></i><i></i><i></i></div><h3>Minh Phát · Bạn hàng chữ Tín</h3><p class="small mute" style="margin:4px auto 0">Kỳ 1/3. Chốt đúng hạn đủ ba kỳ, Hưng Phát gửi anh thiệp "Bạn hàng chữ Tín" trước Tết.</p></div><div class="msg">Em cảm ơn anh Phát. Chúc anh năm mới đủ hàng, đủ khách!</div><button class="ghost" data-a="reset">Xem lại từ đầu</button>';}
+  b.innerHTML=h+'<div class="foot">Gửi bằng Tinbook · Số rõ, tình bền.</div>';
+  const f=$('focus');if(f&&location.hash==='#khach')f.scrollIntoView({block:'center'});}
+$('cust').addEventListener('click',e=>{
+  const r=e.target.closest('[data-r]');if(r){cs.reason=r.dataset.r;cs.amt=$('cAmt').value;cs.line=+$('cLine').value;cust();return}
+  const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
+  if(k==='ok'){cs.fixedDone=cs.step==='fixed';cs.step='done'}
+  else if(k==='diff'){cs.from=cs.step;cs.step='diff'}
+  else if(k==='back')cs.step=cs.from||'slip';
+  else if(k==='send'){cs.line=+$('cLine').value;cs.amt=$('cAmt').value.trim();cs.step='wait'}
+  else if(k==='reset')cs={step:'slip',line:4,reason:'Hàng trả lại chưa trừ',amt:''};
+  cust();if(!$('focus'))window.scrollTo({top:0});});
+$('cust').addEventListener('change',e=>{if(e.target.id==='cLine'){cs.line=+e.target.value;cs.amt=$('cAmt').value;cust()}});
+cust();
+
+/* ---- seller ---- */
+let ss=0;
+const ST=['Đã gửi phiếu','Khách báo chênh lệch','Đã sửa, gửi lại','Khách xác nhận'];
+function seller(){
+  $('steps').innerHTML=ST.map((s,i)=>'<div class="'+(i===1&&ss===1?'warn':i<=ss?'on':'')+'">'+s+'</div>').join('');
+  const tag=$('sTag'),ls=$('lsMP');
+  const set=(t,c)=>{tag.textContent=t;tag.className='tag'+(c?' '+c:'');ls.innerHTML='<span class="tag'+(c?' '+c:'')+'">'+t+'</span>'};
+  let box='';
+  if(ss===0){set('Chờ khách xem');box='<p class="mute">Phiếu kỳ tháng 11 đã gửi qua Zalo lúc 09:12. Chưa có phản hồi.</p>'}
+  if(ss===1){set('Có chênh lệch','warn');box='<div class="alert"><b>Anh Phát báo chênh lệch ở HĐ 0478</b><div>Hàng trả lại chưa trừ: 12 cây thép hộp 40×80 trả ngày 28/11, 9,8 triệu.</div><div class="ctl"><button id="sFix">Thêm dòng trả hàng và gửi lại</button></div></div>'}
+  if(ss===2){set('Chờ xác nhận lại');box='<p class="mute">Đã thêm dòng trả hàng và gửi lại phiếu lúc 09:31. Còn phải trả '+vn(TOTAL-RET)+' triệu.</p>'}
+  if(ss===3){set('Đã xác nhận','ok');box='<div class="okbox">'+seal(1,1)+'<div><b style="font-size:18px">Minh Phát xác nhận '+vn(TOTAL-RET)+' triệu</b><div class="mute">Dấu Tín kỳ 1/3. Không cuộc gọi nào, không ai phải hỏi "anh còn nợ em".</div></div></div>'}
+  $('sBox').innerHTML=box;
+  $('kDone').textContent=ss===3?16:15;$('kDiff').textContent=ss===1?1:0;
+  const fixed=ss>=2;
+  $('sTable').innerHTML='<thead><tr><th>Hóa đơn</th><th>Ngày</th><th>Hàng</th><th class="n">Triệu đ</th></tr></thead><tbody>'+LINES.map((l,i)=>'<tr'+(i===4&&ss===1?' style="background:var(--warntint)"':'')+'><td>HĐ '+l[0]+'</td><td>'+l[1]+'</td><td>'+l[2]+'</td><td class="n">'+vn(l[3])+'</td></tr>').join('')+(fixed?'<tr style="background:var(--warntint);color:var(--warn);font-weight:600"><td>Trả hàng</td><td>28/11</td><td>HĐ 0478, 12 cây</td><td class="n">−'+vn(RET)+'</td></tr>':'')+'<tr><td colspan="3"><b>Còn phải trả</b></td><td class="n"><b>'+vn(fixed?TOTAL-RET:TOTAL)+'</b></td></tr></tbody>';
+  $('sNext').disabled=ss===3;}
+const next=()=>{if(ss<3){ss++;seller()}};
+$('sNext').onclick=next;$('sReset').onclick=()=>{ss=0;seller()};
+$('sBox').addEventListener('click',e=>{if(e.target.id==='sFix')next()});
+document.addEventListener('keydown',e=>{if(view!=='hung-phat'||/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();next()}if(e.key==='ArrowLeft'&&ss>0){ss--;seller()}});
+seller();
+
+/* ---- calculator ---- */
+const money=ty=>ty>=1?vn(ty,2)+' tỷ':vn(ty*1000,0)+' triệu';
+function calc(){const r=+$('rev').value||0,c=(+$('cr').value||0)/100,d=+$('dso').value||0,o=Math.min(100,+$('od').value||0)/100,i=(+$('ir').value||0)/100;
+const ar=r*c*d/365,cost=ar*i;$('ar').textContent=money(ar);$('odv').textContent=money(ar*o);$('cost').textContent=money(cost);$('costm').textContent=money(cost/12);$('day').textContent=money(r*c/365);
+$('mOk').style.width=(100-o*100)+'%';$('mOd').style.width=(o*100)+'%';}
+['rev','cr','dso','od','ir'].forEach(k=>$(k).addEventListener('input',calc));calc();
+
+/* ---- pilot log (key kept from the earlier kit) ---- */
+const KEY='flowbiz-pilot-v1';
+let rows=[];try{rows=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){rows=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}};
+function render(){const n=rows.length,pct=k=>n?Math.round(100*rows.filter(k).length/n)+'%':'–';
+$('tally').innerHTML='<div><b>'+n+'</b>lượt thử</div><div><b>'+pct(r=>r.act==='Xác nhận')+'</b>bấm xác nhận</div><div><b>'+pct(r=>r.sus==='Có')+'</b>nghi lừa đảo</div><div><b>'+pct(r=>r.lead==='Có')+'</b>để lại số</div>';
+$('log').tBodies[0].innerHTML=n?rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.role)+'</td><td>'+esc(r.ind)+'</td><td>'+esc(r.act)+'</td><td>'+esc(r.sus)+'</td><td>'+esc(r.lead)+'</td><td>'+esc(r.quote)+'</td><td><button type="button" class="ghost" data-del="'+i+'" aria-label="Xóa lượt '+(i+1)+'">Xóa</button></td></tr>').join(''):'<tr><td colspan="8" class="mute">Chưa có lượt thử nào. Mục tiêu: ít nhất 10 người.</td></tr>';}
+$('log').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){rows.splice(+d.dataset.del,1);save();render()}});
+$('f').addEventListener('submit',e=>{e.preventDefault();rows.push({role:$('role').value,ind:$('ind').value.trim(),tone:'tet',act:$('act').value,sus:$('sus').value,lead:$('lead').value,quote:$('quote').value.trim(),at:new Date().toLocaleString('vi-VN')});save();render();$('quote').value='';$('saved').textContent='Đã lưu lượt '+rows.length+'.'});
+$('copy').addEventListener('click',()=>{const t=['#\tVai\tNgành\tBấm\tNghi\tĐể số\tNguyên văn',...rows.map((r,i)=>[i+1,r.role,r.ind,r.act,r.sus,r.lead,r.quote].join('\t'))].join('\n');
+navigator.clipboard.writeText(t).then(()=>$('copied').textContent='Đã copy, dán vào Sheets hoặc Excel.',()=>$('copied').textContent='Máy không cho copy, hãy chụp màn hình bảng.')});
+render();
+
+/* ---- views ---- */
+const VIEWS=['home','khach','hung-phat','cong-cu'];let view='home';
+function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===view));
+document.querySelectorAll('.top nav a').forEach(a=>a.dataset.n===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+document.body.classList.toggle('k',view==='khach');window.scrollTo({top:0});}
+addEventListener('hashchange',route);route();
+}</script>
+</body></html>
